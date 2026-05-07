@@ -1,0 +1,15 @@
+{
+  "total_resources": 11,
+  "total_monthly_cost": 337.40000000000003,
+  "cost_by_region": {
+    "us-east-1": 179.25,
+    "us-west-2": 44.05,
+    "eu-west-1": 114.10000000000001
+  },
+  "cost_by_type": {
+    "EC2": 100.5,
+    "S3": 24.15,
+    "RDS": 95.5,
+    "Lambda": 5.0
+  }
+}

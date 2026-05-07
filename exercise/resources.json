@@ -1,0 +1,13 @@
+[
+  {"id": "i-001", "type": "EC2", "region": "us-east-1", "monthly_cost": 8.50},
+  {"id": "i-002", "type": "EC2", "region": "us-east-1", "monthly_cost": 67.00},
+  {"id": "i-003", "type": "EC2", "region": "us-west-2", "monthly_cost": 33.50},
+  {"id": "b-001", "type": "S3", "region": "us-east-1", "monthly_cost": 12.30},
+  {"id": "b-002", "type": "S3", "region": "us-west-2", "monthly_cost": 8.75},
+  {"id": "b-003", "type": "S3", "region": "eu-west-1", "monthly_cost": 15.40},
+  {"id": "r-001", "type": "RDS", "region": "us-east-1", "monthly_cost": 89.00},
+  {"id": "r-002", "type": "RDS", "region": "eu-west-1", "monthly_cost": 95.50},
+  {"id": "l-001", "type": "Lambda", "region": "us-east-1", "monthly_cost": 2.45},
+  {"id": "l-002", "type": "Lambda", "region": "us-west-2", "monthly_cost": 1.80},
+  {"id": "l-003", "type": "Lambda", "region": "eu-west-1", "monthly_cost": 3.20}
+]

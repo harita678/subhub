@@ -1,0 +1,5 @@
+[
+  {"name": "Maahi", "plan": "Premium", "monthly_cost": 29},
+  {"name": "Maya", "plan": "Basic", "monthly_cost": 9},
+  {"name": "Riya", "plan": "Gold", "monthly_cost": 49}
+]

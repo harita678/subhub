@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Day 2 Notes — Harita</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f5efe2;
+    --bg-card: #fbf7ec;
+    --ink: #1c1a17;
+    --ink-soft: #5a544a;
+    --line: #d9cfb8;
+    --accent: #1e3a5f;
+    --accent-soft: #2e5a8a;
+    --warn: #b54a2c;
+    --code-bg: #1c1a17;
+    --code-text: #f0e9d6;
+    --code-keyword: #ff9a6b;
+    --code-string: #b8d987;
+    --code-comment: #7a7568;
+    --code-num: #f5b75c;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; scroll-padding-top: 24px; }
+
+  body {
+    font-family: 'Inter Tight', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.65;
+    font-size: 16px;
+    background-image:
+      radial-gradient(circle at 20% 30%, rgba(180, 150, 90, 0.06) 0%, transparent 40%),
+      radial-gradient(circle at 80% 70%, rgba(30, 58, 95, 0.04) 0%, transparent 40%);
+    min-height: 100vh;
+  }
+
+  .layout {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 60px 32px 80px;
+    display: grid;
+    grid-template-columns: 240px 1fr;
+    gap: 56px;
+  }
+
+  /* --- Sidebar TOC --- */
+  .sidebar {
+    position: sticky;
+    top: 32px;
+    align-self: start;
+    max-height: calc(100vh - 64px);
+    overflow-y: auto;
+    padding-right: 8px;
+  }
+
+  .sidebar-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    color: var(--ink-soft);
+    margin-bottom: 16px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .toc { list-style: none; }
+  .toc li { margin-bottom: 4px; }
+  .toc a {
+    display: block;
+    color: var(--ink-soft);
+    text-decoration: none;
+    font-size: 13.5px;
+    padding: 6px 10px;
+    border-radius: 4px;
+    border-left: 2px solid transparent;
+    transition: all 0.15s ease;
+  }
+  .toc a:hover {
+    color: var(--accent);
+    border-left-color: var(--accent);
+    background: rgba(30, 58, 95, 0.04);
+  }
+  .toc .toc-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--ink-soft);
+    margin-right: 8px;
+    opacity: 0.7;
+  }
+  .toc-divider {
+    height: 1px;
+    background: var(--line);
+    margin: 12px 0;
+  }
+
+  /* --- Main content --- */
+  main { min-width: 0; }
+
+  /* --- Header --- */
+  header {
+    margin-bottom: 56px;
+    padding-bottom: 32px;
+    border-bottom: 2px solid var(--ink);
+    position: relative;
+  }
+  header::after {
+    content: '';
+    position: absolute;
+    bottom: -6px;
+    left: 0;
+    width: 80px;
+    height: 2px;
+    background: var(--warn);
+  }
+
+  .eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    color: var(--warn);
+    margin-bottom: 14px;
+  }
+
+  h1 {
+    font-family: 'Fraunces', serif;
+    font-weight: 600;
+    font-size: clamp(38px, 5vw, 56px);
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    margin-bottom: 18px;
+    font-variation-settings: 'opsz' 144;
+  }
+  h1 em {
+    font-style: italic;
+    color: var(--accent);
+    font-weight: 500;
+  }
+
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px;
+    font-size: 14px;
+    color: var(--ink-soft);
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .meta span strong {
+    color: var(--ink);
+    font-weight: 500;
+  }
+
+  /* --- Section --- */
+  section {
+    background: var(--bg-card);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 36px 40px;
+    margin-bottom: 28px;
+    box-shadow: 0 1px 0 rgba(28, 26, 23, 0.04);
+  }
+
+  .section-head {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    margin-bottom: 8px;
+  }
+  .section-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+    color: var(--warn);
+    font-weight: 600;
+    letter-spacing: 0.05em;
+  }
+  h2 {
+    font-family: 'Fraunces', serif;
+    font-weight: 600;
+    font-size: 28px;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+  }
+  .section-tag {
+    font-size: 14.5px;
+    color: var(--ink-soft);
+    margin-bottom: 22px;
+    font-style: italic;
+    font-family: 'Fraunces', serif;
+  }
+
+  /* --- Code block --- */
+  .code {
+    background: var(--code-bg);
+    color: var(--code-text);
+    border-radius: 5px;
+    padding: 18px 22px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13.5px;
+    line-height: 1.7;
+    overflow-x: auto;
+    margin: 14px 0;
+    border: 1px solid #2a2722;
+  }
+  .code .kw { color: var(--code-keyword); }
+  .code .str { color: var(--code-string); }
+  .code .cm { color: var(--code-comment); font-style: italic; }
+  .code .num { color: var(--code-num); }
+  .code .arrow { color: #7a8fa8; }
+  .code .label { color: #c4a888; }
+
+  /* --- Inline code --- */
+  code.inline {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.88em;
+    background: rgba(28, 26, 23, 0.08);
+    padding: 2px 7px;
+    border-radius: 3px;
+    color: var(--accent);
+    font-weight: 500;
+  }
+
+  /* --- Definition row --- */
+  .defs {
+    display: grid;
+    gap: 10px;
+    margin: 14px 0;
+  }
+  .def {
+    display: grid;
+    grid-template-columns: 130px 1fr;
+    gap: 16px;
+    padding: 10px 14px;
+    background: rgba(28, 26, 23, 0.025);
+    border-radius: 4px;
+    border-left: 2px solid var(--line);
+  }
+  .def-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12.5px;
+    color: var(--ink-soft);
+    font-weight: 500;
+    align-self: center;
+  }
+  .def-val {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: var(--ink);
+  }
+
+  /* --- Callout --- */
+  .callout {
+    margin: 16px 0;
+    padding: 14px 18px;
+    background: rgba(181, 74, 44, 0.06);
+    border-left: 3px solid var(--warn);
+    border-radius: 0 4px 4px 0;
+    font-size: 14.5px;
+    color: var(--ink);
+  }
+  .callout strong { color: var(--warn); font-weight: 600; }
+  .callout.info {
+    background: rgba(30, 58, 95, 0.05);
+    border-left-color: var(--accent);
+  }
+  .callout.info strong { color: var(--accent); }
+
+  p { margin: 10px 0; font-size: 15px; }
+  p.note { color: var(--ink-soft); font-size: 14.5px; }
+
+  /* --- Reference table --- */
+  .ref-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13.5px;
+    margin: 16px 0;
+  }
+  .ref-table thead th {
+    text-align: left;
+    padding: 10px 14px;
+    background: var(--ink);
+    color: var(--bg-card);
+    font-weight: 600;
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .ref-table thead th:first-child { border-radius: 4px 0 0 0; }
+  .ref-table thead th:last-child { border-radius: 0 4px 0 0; }
+  .ref-table td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--line);
+  }
+  .ref-table tr:last-child td { border-bottom: none; }
+  .ref-table tr:hover td { background: rgba(28, 26, 23, 0.03); }
+  .ref-table td:first-child { color: var(--ink-soft); }
+  .ref-table td:last-child { color: var(--accent); font-weight: 500; }
+
+  /* --- Mistakes list --- */
+  .mistakes {
+    list-style: none;
+    counter-reset: mistake;
+  }
+  .mistakes li {
+    counter-increment: mistake;
+    padding: 14px 16px 14px 56px;
+    margin-bottom: 8px;
+    background: rgba(181, 74, 44, 0.04);
+    border-radius: 4px;
+    position: relative;
+    font-size: 15px;
+  }
+  .mistakes li::before {
+    content: counter(mistake);
+    position: absolute;
+    left: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--warn);
+    color: var(--bg-card);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  /* --- Footer --- */
+  footer {
+    margin-top: 40px;
+    padding: 32px 40px;
+    background: var(--ink);
+    color: var(--bg-card);
+    border-radius: 6px;
+    text-align: center;
+  }
+  footer .stamp {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    color: #c4a888;
+    margin-bottom: 8px;
+  }
+  footer .next {
+    font-family: 'Fraunces', serif;
+    font-size: 22px;
+    font-weight: 500;
+  }
+  footer .next em { color: #f5b75c; font-style: italic; }
+
+  /* --- Responsive --- */
+  @media (max-width: 900px) {
+    .layout {
+      grid-template-columns: 1fr;
+      gap: 32px;
+      padding: 32px 20px 60px;
+    }
+    .sidebar {
+      position: static;
+      max-height: none;
+      padding: 20px;
+      background: var(--bg-card);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+    }
+    section { padding: 28px 22px; }
+    .def { grid-template-columns: 1fr; gap: 4px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="layout">
+
+  <aside class="sidebar">
+    <div class="sidebar-label">Contents</div>
+    <ul class="toc">
+      <li><a href="#s1"><span class="toc-num">01</span>Lists</a></li>
+      <li><a href="#s2"><span class="toc-num">02</span>Dictionaries</a></li>
+      <li><a href="#s3"><span class="toc-num">03</span>List of Dicts</a></li>
+      <li><a href="#s4"><span class="toc-num">04</span>Tuples</a></li>
+      <li><a href="#s5"><span class="toc-num">05</span>Sets</a></li>
+      <li><a href="#s6"><span class="toc-num">06</span>F-Strings</a></li>
+      <li><a href="#s7"><span class="toc-num">07</span>For Loops</a></li>
+      <li><a href="#s8"><span class="toc-num">08</span>While Loops</a></li>
+      <li><a href="#s9"><span class="toc-num">09</span>If / Elif / Else</a></li>
+      <li><a href="#s10"><span class="toc-num">10</span>Dict Iteration</a></li>
+      <li><a href="#s11"><span class="toc-num">11</span>List Comprehensions</a></li>
+      <li class="toc-divider"></li>
+      <li><a href="#ref"><span class="toc-num">→</span>Java → Python Ref</a></li>
+      <li><a href="#mistakes"><span class="toc-num">!</span>Top 5 Mistakes</a></li>
+    </ul>
+  </aside>
+
+  <main>
+
+    <header>
+      <div class="eyebrow">Day 02 · Python Study Notes</div>
+      <h1>Collections <em>&amp;</em> Iteration</h1>
+      <div class="meta">
+        <span><strong>Author</strong> · Harita</span>
+        <span><strong>Date</strong> · May 01, 2026</span>
+        <span><strong>Topics</strong> · Lists, Dicts, Tuples, Sets, Loops</span>
+      </div>
+    </header>
+
+    <!-- 1. LISTS -->
+    <section id="s1">
+      <div class="section-head"><span class="section-num">01</span><h2>Lists</h2></div>
+      <p class="section-tag">Many things in one variable.</p>
+      <div class="defs">
+        <div class="def"><span class="def-label">Create</span><span class="def-val">my_list = ['a', 'b', 'c']</span></div>
+        <div class="def"><span class="def-label">Access</span><span class="def-val">my_list[0] → 'a'  (counting starts at 0!)</span></div>
+        <div class="def"><span class="def-label">Last item</span><span class="def-val">my_list[-1] → 'c'  (negative counts from end)</span></div>
+        <div class="def"><span class="def-label">Length</span><span class="def-val">len(my_list) → 3</span></div>
+        <div class="def"><span class="def-label">Add to end</span><span class="def-val">my_list.append('d')</span></div>
+        <div class="def"><span class="def-label">Remove</span><span class="def-val">my_list.remove('b')</span></div>
+        <div class="def"><span class="def-label">Change</span><span class="def-val">my_list[0] = 'A'</span></div>
+      </div>
+      <div class="callout">
+        <strong>Error you'll see:</strong> <code class="inline">IndexError: list index out of range</code><br>
+        Means you asked for a position that doesn't exist. Valid positions for a list of length N are <code class="inline">0</code> to <code class="inline">N-1</code>.
+      </div>
+    </section>
+
+    <!-- 2. DICTIONARIES -->
+    <section id="s2">
+      <div class="section-head"><span class="section-num">02</span><h2>Dictionaries</h2></div>
+      <p class="section-tag">Labeled info about ONE thing.</p>
+      <div class="defs">
+        <div class="def"><span class="def-label">Create</span><span class="def-val">user = {'name': 'Maahi', 'plan': 'Premium'}</span></div>
+        <div class="def"><span class="def-label">Access by key</span><span class="def-val">user['name'] → 'Maahi'</span></div>
+        <div class="def"><span class="def-label">Add or change</span><span class="def-val">user['plan'] = 'Gold'  (same syntax)</span></div>
+        <div class="def"><span class="def-label">Delete</span><span class="def-val">del user['plan']</span></div>
+        <div class="def"><span class="def-label">Check exists</span><span class="def-val">'name' in user → True or False</span></div>
+      </div>
+      <div class="callout info">
+        <strong>Note:</strong> Curly braces <code class="inline">{ }</code> define dicts (and sets).
+      </div>
+    </section>
+
+    <!-- 3. LIST OF DICTS -->
+    <section id="s3">
+      <div class="section-head"><span class="section-num">03</span><h2>List of Dicts</h2></div>
+      <p class="section-tag">The DevOps standard pattern.</p>
+<div class="code"><span class="kw">subscribers</span> = [
+    {<span class="str">'name'</span>: <span class="str">'Maahi'</span>, <span class="str">'plan'</span>: <span class="str">'Premium'</span>},
+    {<span class="str">'name'</span>: <span class="str">'Maya'</span>,  <span class="str">'plan'</span>: <span class="str">'Gold'</span>}
+]
+
+<span class="cm"># Two-step access</span>
+subscribers[<span class="num">1</span>][<span class="str">'plan'</span>]  <span class="arrow">→</span> <span class="str">'Gold'</span>
+<span class="cm"># first list index, then dict key</span></div>
+      <div class="callout info">
+        <strong>Why it matters:</strong> This is how AWS APIs return data — you'll see this thousands of times.
+      </div>
+    </section>
+
+    <!-- 4. TUPLES -->
+    <section id="s4">
+      <div class="section-head"><span class="section-num">04</span><h2>Tuples</h2></div>
+      <p class="section-tag">Frozen lists. Use parentheses <code class="inline">( )</code>.</p>
+      <div class="defs">
+        <div class="def"><span class="def-label">Create</span><span class="def-val">coords = (43.65, -79.38)</span></div>
+        <div class="def"><span class="def-label">Access</span><span class="def-val">coords[0]  works like a list</span></div>
+        <div class="def"><span class="def-label">Cannot change</span><span class="def-val">coords[0] = 50 → TypeError</span></div>
+      </div>
+      <p class="note">Common in DevOps mostly when you read them — rarely create them yourself.</p>
+    </section>
+
+    <!-- 5. SETS -->
+    <section id="s5">
+      <div class="section-head"><span class="section-num">05</span><h2>Sets</h2></div>
+      <p class="section-tag">Unique values only. Use <code class="inline">{ }</code> with no colons.</p>
+<div class="code"><span class="cm"># Deduplicate</span>
+unique = <span class="kw">set</span>([<span class="str">'a'</span>, <span class="str">'b'</span>, <span class="str">'a'</span>])  <span class="arrow">→</span> {<span class="str">'a'</span>, <span class="str">'b'</span>}
+
+<span class="cm"># Set operations</span>
+a | b   <span class="arrow">→</span>  union         <span class="cm"># everything from both</span>
+a &amp; b   <span class="arrow">→</span>  intersection  <span class="cm"># in both</span>
+a - b   <span class="arrow">→</span>  difference    <span class="cm"># in a but not b</span></div>
+      <p class="note">Useful for: comparing environments, finding unique IPs, etc.</p>
+    </section>
+
+    <!-- 6. F-STRINGS -->
+    <section id="s6">
+      <div class="section-head"><span class="section-num">06</span><h2>F-Strings</h2></div>
+      <p class="section-tag">The modern way to format text.</p>
+<div class="code"><span class="cm"># Basic format</span>
+<span class="kw">print</span>(f<span class="str">'Hello {name}'</span>)
+
+<span class="cm"># Math inside</span>
+<span class="kw">print</span>(f<span class="str">'Total: {price * 12}'</span>)</div>
+      <div class="callout">
+        <strong>Gotcha:</strong> Outer quotes ≠ inner quotes!<br>
+        <span style="color: var(--warn);">✗ Wrong:</span> <code class="inline">f"Hello {user["name"]}"</code><br>
+        <span style="color: var(--accent);">✓ Right:</span> <code class="inline">f"Hello {user['name']}"</code> (single inside double)
+      </div>
+    </section>
+
+    <!-- 7. FOR LOOPS -->
+    <section id="s7">
+      <div class="section-head"><span class="section-num">07</span><h2>For Loops</h2></div>
+      <p class="section-tag">Process each item.</p>
+<div class="code"><span class="cm"># Basic</span>
+<span class="kw">for</span> user <span class="kw">in</span> subscribers:
+    <span class="kw">print</span>(user[<span class="str">'name'</span>])
+
+<span class="cm"># With range — Java equivalent of for(int i=0; i&lt;5; i++)</span>
+<span class="kw">for</span> i <span class="kw">in</span> <span class="kw">range</span>(<span class="num">5</span>):       <span class="arrow">→</span> <span class="num">0, 1, 2, 3, 4</span>  <span class="cm"># stop is exclusive</span>
+<span class="kw">range</span>(<span class="num">2</span>, <span class="num">7</span>)             <span class="arrow">→</span> <span class="num">2, 3, 4, 5, 6</span>
+<span class="kw">range</span>(<span class="num">0</span>, <span class="num">10</span>, <span class="num">2</span>)          <span class="arrow">→</span> <span class="num">0, 2, 4, 6, 8</span>  <span class="cm"># start, stop, step</span></div>
+    </section>
+
+    <!-- 8. WHILE LOOPS -->
+    <section id="s8">
+      <div class="section-head"><span class="section-num">08</span><h2>While Loops</h2></div>
+      <p class="section-tag">Repeat while condition is true.</p>
+<div class="code">i = <span class="num">0</span>
+<span class="kw">while</span> i &lt; <span class="num">5</span>:
+    <span class="kw">print</span>(i)
+    i += <span class="num">1</span>   <span class="cm"># NO i++ in Python! Use i += 1</span></div>
+      <div class="callout info">
+        <strong>Common DevOps use:</strong> retry loops.
+      </div>
+    </section>
+
+    <!-- 9. IF / ELIF / ELSE -->
+    <section id="s9">
+      <div class="section-head"><span class="section-num">09</span><h2>If / Elif / Else inside Loops</h2></div>
+      <p class="section-tag">The workhorse pattern.</p>
+<div class="code"><span class="kw">for</span> user <span class="kw">in</span> subscribers:
+    <span class="kw">if</span> user[<span class="str">'plan'</span>] == <span class="str">'Premium'</span>:
+        <span class="kw">print</span>(f<span class="str">"{user['name']} - VIP"</span>)
+    <span class="kw">elif</span> user[<span class="str">'plan'</span>] == <span class="str">'Gold'</span>:
+        <span class="kw">print</span>(f<span class="str">"{user['name']} - Gold"</span>)
+    <span class="kw">else</span>:
+        <span class="kw">print</span>(f<span class="str">"{user['name']} - {user['plan']}"</span>)</div>
+      <div class="callout">
+        <strong>KEY:</strong>
+        <code class="inline">==</code> for comparison (asks "are these equal?")<br>
+        <code class="inline">=</code>  for assignment (sets a value)<br>
+        <code class="inline">==</code> checks character-by-character for strings.<br>
+        <code class="inline">'Gol' != 'Gold'</code> — Python is strict.
+      </div>
+    </section>
+
+    <!-- 10. DICT ITERATION -->
+    <section id="s10">
+      <div class="section-head"><span class="section-num">10</span><h2>Dict Iteration with <code class="inline">.items()</code></h2></div>
+      <p class="section-tag">Loop through keys and values together.</p>
+<div class="code">config = {<span class="str">'region'</span>: <span class="str">'us-east-1'</span>, <span class="str">'type'</span>: <span class="str">'t2.micro'</span>}
+
+<span class="kw">for</span> key, value <span class="kw">in</span> config.items():
+    <span class="kw">print</span>(f<span class="str">'{key}: {value}'</span>)</div>
+      <p><strong>Three ways to loop a dict:</strong></p>
+      <div class="defs">
+        <div class="def"><span class="def-label">keys (default)</span><span class="def-val">for key in user:</span></div>
+        <div class="def"><span class="def-label">values only</span><span class="def-val">for value in user.values():</span></div>
+        <div class="def"><span class="def-label">both ★ most common</span><span class="def-val">for k, v in user.items():</span></div>
+      </div>
+    </section>
+
+    <!-- 11. LIST COMPREHENSIONS -->
+    <section id="s11">
+      <div class="section-head"><span class="section-num">11</span><h2>List Comprehensions</h2></div>
+      <p class="section-tag">Python's signature one-liner.</p>
+      <p><strong>Java way:</strong></p>
+<div class="code">names = []
+<span class="kw">for</span> u <span class="kw">in</span> subscribers:
+    names.append(u[<span class="str">'name'</span>])</div>
+      <p><strong>Python way (one line):</strong></p>
+<div class="code">names = [u[<span class="str">'name'</span>] <span class="kw">for</span> u <span class="kw">in</span> subscribers]
+
+<span class="cm"># With filter</span>
+premium = [u[<span class="str">'name'</span>] <span class="kw">for</span> u <span class="kw">in</span> subscribers <span class="kw">if</span> u[<span class="str">'plan'</span>] == <span class="str">'Premium'</span>]</div>
+      <div class="callout info">
+        You'll <strong>read</strong> these constantly. Writing them comes with practice.
+      </div>
+    </section>
+
+    <!-- JAVA → PYTHON REFERENCE -->
+    <section id="ref">
+      <div class="section-head"><span class="section-num">→</span><h2>Java → Python Quick Reference</h2></div>
+      <p class="section-tag">Cheat sheet for translating between languages.</p>
+      <table class="ref-table">
+        <thead>
+          <tr><th>Java</th><th>Python</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>String x = "hi";</td><td>x = 'hi'</td></tr>
+          <tr><td>// comment</td><td># comment</td></tr>
+          <tr><td>{ block }</td><td>indentation (4 spaces)</td></tr>
+          <tr><td>&amp;&amp;  ||  !</td><td>and  or  not</td></tr>
+          <tr><td>else if</td><td>elif</td></tr>
+          <tr><td>true / false / null</td><td>True / False / None  (capitalized!)</td></tr>
+          <tr><td>System.out.println(x)</td><td>print(x)</td></tr>
+          <tr><td>"a" + name</td><td>f"a {name}"</td></tr>
+          <tr><td>i++</td><td>i += 1</td></tr>
+          <tr><td>ArrayList&lt;String&gt;</td><td>list  ['a', 'b']</td></tr>
+          <tr><td>HashMap&lt;K,V&gt;</td><td>dict  {'k': 'v'}</td></tr>
+          <tr><td>entry.getKey()/getValue()</td><td>for k, v in d.items():</td></tr>
+          <tr><td>for (Type x : collection)</td><td>for x in collection:</td></tr>
+          <tr><td>public int add(int a, int b)</td><td>def add(a, b):</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- TOP 5 MISTAKES -->
+    <section id="mistakes">
+      <div class="section-head"><span class="section-num">!</span><h2>Top 5 Mistakes Java Devs Make in Python</h2></div>
+      <p class="section-tag">Watch out for these.</p>
+      <ol class="mistakes">
+        <li>Typing semicolons at end of lines (Python ignores but it's wrong).</li>
+        <li>Using <code class="inline">else if</code> instead of <code class="inline">elif</code>.</li>
+        <li>Lowercase <code class="inline">true / false / null</code> instead of <code class="inline">True / False / None</code>.</li>
+        <li>Forgetting indentation (Python uses it for blocks).</li>
+        <li>Trying <code class="inline">i++</code> — use <code class="inline">i += 1</code>.</li>
+      </ol>
+    </section>
+
+    <footer>
+      <div class="stamp">End of Day 2 Notes</div>
+      <div class="next">Tomorrow → <em>Functions, error handling, file I/O</em></div>
+    </footer>
+
+  </main>
+</div>
+
+</body>
+</html>

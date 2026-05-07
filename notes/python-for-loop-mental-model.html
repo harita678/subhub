@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>For-Loop Mental Model — Python Quick Reference</title>
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --primary: #8B1D41;
+    --primary-light: #fdf2f6;
+    --blue: #2563eb;
+    --blue-light: #eff6ff;
+    --green: #16a34a;
+    --green-light: #f0fdf4;
+    --orange: #ea580c;
+    --orange-light: #fff7ed;
+    --purple: #7c3aed;
+    --purple-light: #f5f3ff;
+    --teal: #0d9488;
+    --teal-light: #f0fdfa;
+    --yellow: #ca8a04;
+    --yellow-light: #fefce8;
+    --gray-50: #f9fafb;
+    --gray-100: #f3f4f6;
+    --gray-200: #e5e7eb;
+    --gray-400: #9ca3af;
+    --gray-500: #6b7280;
+    --gray-700: #374151;
+    --gray-900: #111827;
+    --code-bg: #1e293b;
+    --code-fg: #e2e8f0;
+    --shadow: 0 1px 3px rgba(0,0,0,0.1);
+    --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
+  }
+  body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: #f5f6f8;
+    color: var(--gray-900);
+    line-height: 1.55;
+  }
+  .hero {
+    background: linear-gradient(135deg, var(--primary) 0%, #5b1230 100%);
+    color: white;
+    padding: 36px 24px;
+    text-align: center;
+  }
+  .hero h1 { font-size: 1.7rem; margin-bottom: 6px; }
+  .hero p { font-size: 0.95rem; opacity: 0.85; max-width: 640px; margin: 0 auto; }
+
+  .container { max-width: 980px; margin: 0 auto; padding: 28px 18px 60px; }
+
+  .core-rule {
+    background: white;
+    border-left: 5px solid var(--primary);
+    border-radius: 10px;
+    padding: 20px 24px;
+    box-shadow: var(--shadow-md);
+    margin-bottom: 28px;
+  }
+  .core-rule h2 { color: var(--primary); font-size: 1.05rem; margin-bottom: 8px; }
+  .core-rule p { font-size: 0.95rem; color: var(--gray-700); }
+  .core-rule strong { color: var(--gray-900); }
+
+  .two-questions {
+    background: var(--blue-light);
+    border-left: 5px solid var(--blue);
+    border-radius: 10px;
+    padding: 18px 22px;
+    margin-bottom: 32px;
+  }
+  .two-questions h3 { color: var(--blue); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 10px; }
+  .two-questions ol { padding-left: 22px; font-size: 0.92rem; color: var(--gray-700); }
+  .two-questions li { margin-bottom: 6px; }
+  .two-questions li strong { color: var(--blue); }
+
+  h2.section-header {
+    color: var(--gray-900);
+    font-size: 1.15rem;
+    margin: 32px 0 16px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--gray-200);
+  }
+
+  .case {
+    background: white;
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    padding: 0;
+    margin-bottom: 18px;
+    overflow: hidden;
+  }
+  .case-header {
+    padding: 14px 20px;
+    border-left: 5px solid var(--gray-400);
+    background: var(--gray-50);
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .case-header h3 { font-size: 1rem; }
+  .case-tag {
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 10px;
+    text-transform: uppercase;
+  }
+  .case-body { padding: 16px 20px; }
+  .case-body .grid {
+    display: grid;
+    grid-template-columns: 130px 1fr;
+    gap: 6px 12px;
+    margin-top: 10px;
+    font-size: 0.85rem;
+  }
+  .case-body .grid .label { font-weight: 600; color: var(--gray-500); }
+  .case-body .grid .value { color: var(--gray-700); }
+  .mental-note {
+    margin-top: 12px;
+    padding: 10px 14px;
+    background: var(--yellow-light);
+    border-left: 3px solid var(--yellow);
+    border-radius: 6px;
+    font-size: 0.85rem;
+    color: var(--gray-700);
+    font-style: italic;
+  }
+  .mental-note strong { color: var(--yellow); font-style: normal; }
+
+  /* per-case colors */
+  .case-1 .case-header { border-left-color: var(--blue); }
+  .case-1 .case-tag { background: var(--blue-light); color: var(--blue); }
+  .case-2 .case-header { border-left-color: var(--primary); }
+  .case-2 .case-tag { background: var(--primary-light); color: var(--primary); }
+  .case-3 .case-header { border-left-color: var(--orange); }
+  .case-3 .case-tag { background: var(--orange-light); color: var(--orange); }
+  .case-4 .case-header { border-left-color: var(--green); }
+  .case-4 .case-tag { background: var(--green-light); color: var(--green); }
+  .case-5 .case-header { border-left-color: var(--teal); }
+  .case-5 .case-tag { background: var(--teal-light); color: var(--teal); }
+  .case-6 .case-header { border-left-color: var(--purple); }
+  .case-6 .case-tag { background: var(--purple-light); color: var(--purple); }
+
+  pre {
+    background: var(--code-bg);
+    color: var(--code-fg);
+    padding: 14px 16px;
+    border-radius: 8px;
+    overflow-x: auto;
+    font-family: 'Menlo', 'Monaco', 'Courier New', monospace;
+    font-size: 0.85rem;
+    line-height: 1.5;
+  }
+  code.inline {
+    background: var(--gray-100);
+    color: var(--primary);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: 'Menlo', 'Monaco', monospace;
+    font-size: 0.85em;
+  }
+
+  .keyword { color: #c084fc; }
+  .string { color: #86efac; }
+  .comment { color: #94a3b8; font-style: italic; }
+  .builtin { color: #fbbf24; }
+
+  .decision-tree {
+    background: white;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: var(--shadow-md);
+    margin-top: 24px;
+  }
+  .decision-tree h3 { color: var(--primary); font-size: 1.05rem; margin-bottom: 16px; }
+  .branch {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 14px;
+    margin-bottom: 8px;
+    background: var(--gray-50);
+    border-radius: 8px;
+    border-left: 4px solid var(--gray-400);
+  }
+  .branch-condition { font-weight: 600; color: var(--gray-700); flex: 1; font-size: 0.88rem; }
+  .branch-action { font-family: 'Menlo', monospace; font-size: 0.82rem; color: var(--primary); background: var(--primary-light); padding: 6px 10px; border-radius: 6px; }
+  .branch.b1 { border-left-color: var(--blue); }
+  .branch.b2 { border-left-color: var(--primary); }
+  .branch.b3 { border-left-color: var(--orange); }
+  .branch.b4 { border-left-color: var(--green); }
+  .branch.b5 { border-left-color: var(--teal); }
+
+  .footer-tip {
+    margin-top: 32px;
+    padding: 18px 22px;
+    background: var(--green-light);
+    border-left: 4px solid var(--green);
+    border-radius: 8px;
+    font-size: 0.92rem;
+    color: var(--gray-700);
+  }
+  .footer-tip strong { color: var(--green); }
+
+  .print-btn {
+    margin: 24px auto 0;
+    display: block;
+    padding: 10px 24px;
+    background: var(--primary);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .print-btn:hover { background: #a52650; }
+
+  @media print {
+    .hero { background: var(--primary) !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .case { break-inside: avoid; box-shadow: none; border: 1px solid var(--gray-200); }
+    .print-btn { display: none; }
+    pre { background: #1e293b !important; color: #e2e8f0 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+  @media (max-width: 640px) {
+    .hero h1 { font-size: 1.35rem; }
+    .case-body .grid { grid-template-columns: 1fr; }
+    .case-body .grid .label { margin-top: 6px; }
+    .branch { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <h1>The For-Loop Mental Model</h1>
+  <p>Python iteration patterns for lists, dicts, and sets — Harita's quick reference</p>
+</div>
+
+<div class="container">
+
+  <div class="core-rule">
+    <h2>The Core Rule</h2>
+    <p>When you loop over something, the <strong>loop variable holds ONE item at a time</strong> from that thing. The shape of "one item" is what changes depending on whether you're looping over a list, a dict, or a set.</p>
+  </div>
+
+  <div class="two-questions">
+    <h3>Always ask yourself two questions</h3>
+    <ol>
+      <li><strong>What am I looping over?</strong> (list? dict? set? list of dicts?)</li>
+      <li><strong>What does ONE item from it look like?</strong> The answer to this tells you exactly what to do inside the loop.</li>
+    </ol>
+  </div>
+
+  <h2 class="section-header">The 6 Cases — Memorize These Patterns</h2>
+
+  <!-- CASE 1 -->
+  <div class="case case-1">
+    <div class="case-header">
+      <h3>Case 1: List of simple values</h3>
+      <span class="case-tag">Easiest</span>
+    </div>
+    <div class="case-body">
+<pre><span class="builtin">names</span> = [<span class="string">"Maahi"</span>, <span class="string">"Maya"</span>, <span class="string">"Izzie"</span>]
+
+<span class="keyword">for</span> name <span class="keyword">in</span> names:
+    <span class="builtin">print</span>(name)</pre>
+      <div class="grid">
+        <div class="label">Looping over:</div><div class="value">a list of strings</div>
+        <div class="label">One item:</div><div class="value">a string (e.g., <code class="inline">"Maahi"</code>)</div>
+        <div class="label">Access:</div><div class="value">just use <code class="inline">name</code> directly — no brackets needed</div>
+        <div class="label">Output:</div><div class="value">Maahi / Maya / Izzie</div>
+      </div>
+      <div class="mental-note"><strong>Mental note:</strong> "Each item IS the thing I want." No drilling in.</div>
+    </div>
+  </div>
+
+  <!-- CASE 2 -->
+  <div class="case case-2">
+    <div class="case-header">
+      <h3>Case 2: List of dicts (the DevOps standard)</h3>
+      <span class="case-tag">Most common</span>
+    </div>
+    <div class="case-body">
+<pre><span class="builtin">users</span> = [
+    {<span class="string">"name"</span>: <span class="string">"Maahi"</span>, <span class="string">"plan"</span>: <span class="string">"Premium"</span>},
+    {<span class="string">"name"</span>: <span class="string">"Maya"</span>, <span class="string">"plan"</span>: <span class="string">"Basic"</span>}
+]
+
+<span class="keyword">for</span> user <span class="keyword">in</span> users:
+    <span class="builtin">print</span>(user[<span class="string">"name"</span>])    <span class="comment"># access dict value with ["key"]</span>
+    <span class="builtin">print</span>(user[<span class="string">"plan"</span>])</pre>
+      <div class="grid">
+        <div class="label">Looping over:</div><div class="value">a list of dicts</div>
+        <div class="label">One item:</div><div class="value">a whole dict (e.g., <code class="inline">{"name": "Maahi", "plan": "Premium"}</code>)</div>
+        <div class="label">Access:</div><div class="value">use <code class="inline">user["key"]</code> to pull values out of the dict</div>
+        <div class="label">Output:</div><div class="value">Maahi / Premium / Maya / Basic</div>
+      </div>
+      <div class="mental-note"><strong>Mental note:</strong> "Each item is a dict, so I drill into it with <code class="inline">["key"]</code>."</div>
+    </div>
+  </div>
+
+  <!-- CASE 3 -->
+  <div class="case case-3">
+    <div class="case-header">
+      <h3>Case 3: A single dict (just keys)</h3>
+      <span class="case-tag">Default behavior</span>
+    </div>
+    <div class="case-body">
+<pre><span class="builtin">user</span> = {<span class="string">"name"</span>: <span class="string">"Maahi"</span>, <span class="string">"plan"</span>: <span class="string">"Premium"</span>, <span class="string">"email"</span>: <span class="string">"m@x.com"</span>}
+
+<span class="keyword">for</span> key <span class="keyword">in</span> user:
+    <span class="builtin">print</span>(key)</pre>
+      <div class="grid">
+        <div class="label">Looping over:</div><div class="value">a dict (default behavior gives keys)</div>
+        <div class="label">One item:</div><div class="value">a key (a string)</div>
+        <div class="label">Access:</div><div class="value"><code class="inline">key</code> IS the key string — but to get the value, look it up: <code class="inline">user[key]</code></div>
+        <div class="label">Output:</div><div class="value">name / plan / email</div>
+      </div>
+      <div class="mental-note"><strong>Mental note:</strong> "Looping a dict gives me KEYS by default. To get values, do <code class="inline">user[key]</code>."</div>
+    </div>
+  </div>
+
+  <!-- CASE 4 -->
+  <div class="case case-4">
+    <div class="case-header">
+      <h3>Case 4: A single dict (key + value with .items())</h3>
+      <span class="case-tag">Use this 90% of the time</span>
+    </div>
+    <div class="case-body">
+<pre><span class="builtin">user</span> = {<span class="string">"name"</span>: <span class="string">"Maahi"</span>, <span class="string">"plan"</span>: <span class="string">"Premium"</span>}
+
+<span class="keyword">for</span> key, value <span class="keyword">in</span> user.items():
+    <span class="builtin">print</span>(<span class="string">f"{key}: {value}"</span>)</pre>
+      <div class="grid">
+        <div class="label">Looping over:</div><div class="value"><code class="inline">user.items()</code> — pairs</div>
+        <div class="label">One item:</div><div class="value">TWO things at once (a key and a value)</div>
+        <div class="label">Access:</div><div class="value"><code class="inline">key</code> and <code class="inline">value</code> are both already pulled out for you</div>
+        <div class="label">Output:</div><div class="value">name: Maahi / plan: Premium</div>
+      </div>
+      <div class="mental-note"><strong>Mental note:</strong> "<code class="inline">.items()</code> gives me both. Two variables, no brackets needed."</div>
+    </div>
+  </div>
+
+  <!-- CASE 5 -->
+  <div class="case case-5">
+    <div class="case-header">
+      <h3>Case 5: A set</h3>
+      <span class="case-tag">Like a list, no order</span>
+    </div>
+    <div class="case-body">
+<pre><span class="builtin">unique_plans</span> = {<span class="string">"Premium"</span>, <span class="string">"Basic"</span>, <span class="string">"Gold"</span>}
+
+<span class="keyword">for</span> plan <span class="keyword">in</span> unique_plans:
+    <span class="builtin">print</span>(plan)</pre>
+      <div class="grid">
+        <div class="label">Looping over:</div><div class="value">a set of strings</div>
+        <div class="label">One item:</div><div class="value">a string</div>
+        <div class="label">Access:</div><div class="value">just use <code class="inline">plan</code> directly — same as a list of simple values</div>
+        <div class="label">Output:</div><div class="value">Premium / Basic / Gold (in <em>some</em> order — sets don't preserve order!)</div>
+      </div>
+      <div class="mental-note"><strong>Mental note:</strong> "Sets loop just like lists. Only diff: order isn't guaranteed."</div>
+    </div>
+  </div>
+
+  <!-- CASE 6 -->
+  <div class="case case-6">
+    <div class="case-header">
+      <h3>Case 6: List of dicts + nested .items()</h3>
+      <span class="case-tag">Most complex</span>
+    </div>
+    <div class="case-body">
+<pre><span class="builtin">users</span> = [
+    {<span class="string">"name"</span>: <span class="string">"Maahi"</span>, <span class="string">"plan"</span>: <span class="string">"Premium"</span>},
+    {<span class="string">"name"</span>: <span class="string">"Maya"</span>, <span class="string">"plan"</span>: <span class="string">"Basic"</span>}
+]
+
+<span class="keyword">for</span> user <span class="keyword">in</span> users:                       <span class="comment"># outer: each dict</span>
+    <span class="builtin">print</span>(<span class="string">"--- New user ---"</span>)
+    <span class="keyword">for</span> key, value <span class="keyword">in</span> user.items():      <span class="comment"># inner: each pair</span>
+        <span class="builtin">print</span>(<span class="string">f"{key}: {value}"</span>)</pre>
+      <div class="grid">
+        <div class="label">Outer loop:</div><div class="value"><code class="inline">user</code> is one dict at a time</div>
+        <div class="label">Inner loop:</div><div class="value"><code class="inline">key, value</code> is one pair from inside that dict</div>
+        <div class="label">Output:</div><div class="value">prints all fields of all users</div>
+      </div>
+      <div class="mental-note"><strong>Mental note:</strong> "Outer loop = dicts. Inner loop = inside each dict."</div>
+    </div>
+  </div>
+
+  <!-- DECISION TREE -->
+  <div class="decision-tree">
+    <h3>Decision Tree (the magic)</h3>
+    <p style="font-size: 0.88rem; color: var(--gray-500); margin-bottom: 16px;">When you sit down to write a for loop, ask: <strong>What am I looping over?</strong></p>
+
+    <div class="branch b1">
+      <div class="branch-condition">A list of simple values? (strings, numbers)</div>
+      <div class="branch-action">for item in list:<br>&nbsp;&nbsp;use item directly</div>
+    </div>
+    <div class="branch b2">
+      <div class="branch-condition">A list of dicts? (most common in DevOps)</div>
+      <div class="branch-action">for item in list:<br>&nbsp;&nbsp;use item["key"]</div>
+    </div>
+    <div class="branch b3">
+      <div class="branch-condition">A single dict, just want keys?</div>
+      <div class="branch-action">for key in dict:<br>&nbsp;&nbsp;use key, or dict[key] for value</div>
+    </div>
+    <div class="branch b4">
+      <div class="branch-condition">A single dict, want both key AND value?</div>
+      <div class="branch-action">for k, v in dict.items():<br>&nbsp;&nbsp;use both directly</div>
+    </div>
+    <div class="branch b5">
+      <div class="branch-condition">A set?</div>
+      <div class="branch-action">for item in set:<br>&nbsp;&nbsp;use item directly (like a list)</div>
+    </div>
+  </div>
+
+  <!-- CHAINED ACCESS -->
+  <h2 class="section-header">Bonus — Chained Access (Drilling Into Nested Data)</h2>
+
+  <div class="case case-6">
+    <div class="case-body">
+      <p style="font-size: 0.9rem; color: var(--gray-700); margin-bottom: 12px;"><strong>Anywhere you'd write a dict variable, you can write a path that resolves to a dict.</strong></p>
+<pre><span class="builtin">servers</span> = [
+    {<span class="string">"name"</span>: <span class="string">"web-01"</span>, <span class="string">"tags"</span>: {<span class="string">"env"</span>: <span class="string">"prod"</span>, <span class="string">"team"</span>: <span class="string">"platform"</span>}}
+]
+
+<span class="comment"># Access the env tag of the first server:</span>
+<span class="builtin">print</span>(servers[<span class="builtin">0</span>][<span class="string">"tags"</span>][<span class="string">"env"</span>])      <span class="comment"># "prod"</span>
+
+<span class="comment"># Loop through all tags of the first server:</span>
+<span class="keyword">for</span> key, value <span class="keyword">in</span> servers[<span class="builtin">0</span>][<span class="string">"tags"</span>].items():
+    <span class="builtin">print</span>(<span class="string">f"{key}: {value}"</span>)</pre>
+      <div class="mental-note"><strong>Read left to right:</strong> "From <code class="inline">servers</code>, get index 0, then get <code class="inline">tags</code>, then get <code class="inline">env</code>." Each <code class="inline">[...]</code> is one step deeper.</div>
+    </div>
+  </div>
+
+  <div class="footer-tip">
+    <strong>Pro tip from your teacher:</strong> The first 50 times you write a for loop, you'll pause and ask yourself the two questions consciously. Around loop #100, it becomes automatic. Just keep writing them — every script you build adds reps.
+  </div>
+
+  <button class="print-btn" onclick="window.print()">Print / Save as PDF</button>
+
+</div>
+</body>
+</html>

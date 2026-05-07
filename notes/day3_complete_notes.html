@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Day 3 Notes — Functions, Errors, File I/O, JSON</title>
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --primary: #8B1D41;
+    --primary-light: #fdf2f6;
+    --blue: #2563eb;
+    --blue-light: #eff6ff;
+    --green: #16a34a;
+    --green-light: #f0fdf4;
+    --orange: #ea580c;
+    --orange-light: #fff7ed;
+    --purple: #7c3aed;
+    --purple-light: #f5f3ff;
+    --teal: #0d9488;
+    --teal-light: #f0fdfa;
+    --yellow: #ca8a04;
+    --yellow-light: #fefce8;
+    --red: #dc2626;
+    --red-light: #fef2f2;
+    --gray-50: #f9fafb;
+    --gray-100: #f3f4f6;
+    --gray-200: #e5e7eb;
+    --gray-400: #9ca3af;
+    --gray-500: #6b7280;
+    --gray-700: #374151;
+    --gray-900: #111827;
+    --code-bg: #1e293b;
+    --code-fg: #e2e8f0;
+    --shadow: 0 1px 3px rgba(0,0,0,0.1);
+    --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
+  }
+  body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: #f5f6f8;
+    color: var(--gray-900);
+    line-height: 1.55;
+  }
+  .hero {
+    background: linear-gradient(135deg, var(--primary) 0%, #5b1230 100%);
+    color: white;
+    padding: 36px 24px;
+    text-align: center;
+  }
+  .hero h1 { font-size: 1.7rem; margin-bottom: 6px; }
+  .hero p { font-size: 0.95rem; opacity: 0.85; max-width: 640px; margin: 0 auto; }
+
+  .container { max-width: 1000px; margin: 0 auto; padding: 28px 18px 60px; }
+
+  /* TOC */
+  .toc {
+    background: white;
+    border-radius: 10px;
+    padding: 20px 24px;
+    box-shadow: var(--shadow);
+    margin-bottom: 28px;
+  }
+  .toc h2 { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.5px; color: var(--gray-500); margin-bottom: 12px; }
+  .toc ul { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; }
+  .toc a {
+    display: block;
+    padding: 8px 12px;
+    text-decoration: none;
+    color: var(--primary);
+    background: var(--primary-light);
+    border-radius: 6px;
+    font-size: 0.88rem;
+    font-weight: 600;
+  }
+  .toc a:hover { background: var(--primary); color: white; }
+
+  /* Topic sections */
+  .topic {
+    background: white;
+    border-radius: 12px;
+    box-shadow: var(--shadow-md);
+    padding: 24px 28px;
+    margin-bottom: 28px;
+    scroll-margin-top: 20px;
+  }
+  .topic-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 18px;
+    padding-bottom: 14px;
+    border-bottom: 2px solid var(--gray-200);
+  }
+  .topic-number {
+    flex-shrink: 0;
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    background: var(--primary);
+    color: white;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 1.1rem;
+  }
+  .topic-header h2 { font-size: 1.3rem; }
+
+  .concept {
+    margin-bottom: 22px;
+  }
+  .concept h3 {
+    font-size: 1rem;
+    color: var(--primary);
+    margin-bottom: 10px;
+    padding-left: 12px;
+    border-left: 4px solid var(--primary);
+  }
+  .concept p { font-size: 0.9rem; color: var(--gray-700); margin-bottom: 10px; }
+
+  pre {
+    background: var(--code-bg);
+    color: var(--code-fg);
+    padding: 14px 16px;
+    border-radius: 8px;
+    overflow-x: auto;
+    font-family: 'Menlo', 'Monaco', 'Courier New', monospace;
+    font-size: 0.85rem;
+    line-height: 1.55;
+    margin: 8px 0;
+  }
+  code.inline {
+    background: var(--gray-100);
+    color: var(--primary);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: 'Menlo', 'Monaco', monospace;
+    font-size: 0.85em;
+  }
+  .keyword { color: #c084fc; }
+  .string { color: #86efac; }
+  .comment { color: #94a3b8; font-style: italic; }
+  .builtin { color: #fbbf24; }
+  .number { color: #fb923c; }
+
+  /* Callout boxes */
+  .callout {
+    padding: 12px 16px;
+    border-radius: 8px;
+    margin: 12px 0;
+    font-size: 0.88rem;
+  }
+  .callout strong { display: block; margin-bottom: 4px; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.5px; }
+  .callout-info { background: var(--blue-light); border-left: 4px solid var(--blue); color: var(--gray-700); }
+  .callout-info strong { color: var(--blue); }
+  .callout-warn { background: var(--yellow-light); border-left: 4px solid var(--yellow); color: var(--gray-700); }
+  .callout-warn strong { color: var(--yellow); }
+  .callout-danger { background: var(--red-light); border-left: 4px solid var(--red); color: var(--gray-700); }
+  .callout-danger strong { color: var(--red); }
+  .callout-success { background: var(--green-light); border-left: 4px solid var(--green); color: var(--gray-700); }
+  .callout-success strong { color: var(--green); }
+  .callout-tip { background: var(--purple-light); border-left: 4px solid var(--purple); color: var(--gray-700); }
+  .callout-tip strong { color: var(--purple); }
+
+  /* Tables */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+    margin: 10px 0;
+  }
+  th, td {
+    text-align: left;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--gray-200);
+  }
+  th {
+    background: var(--gray-50);
+    font-weight: 700;
+    color: var(--gray-700);
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+  }
+  td code {
+    background: var(--gray-100);
+    color: var(--primary);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: 'Menlo', monospace;
+    font-size: 0.85em;
+  }
+
+  /* Java vs Python comparison */
+  .compare {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin: 12px 0;
+  }
+  .compare > div {
+    background: var(--gray-50);
+    padding: 14px;
+    border-radius: 8px;
+  }
+  .compare h4 {
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 8px;
+  }
+  .compare h4.java { color: var(--orange); }
+  .compare h4.python { color: var(--blue); }
+
+  .print-btn {
+    margin: 24px auto 0;
+    display: block;
+    padding: 10px 24px;
+    background: var(--primary);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .print-btn:hover { background: #a52650; }
+
+  @media print {
+    .hero { background: var(--primary) !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .topic { break-inside: avoid; box-shadow: none; border: 1px solid var(--gray-200); }
+    pre { background: #1e293b !important; color: #e2e8f0 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .toc, .print-btn { display: none; }
+  }
+  @media (max-width: 640px) {
+    .compare { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <h1>Day 3 Notes</h1>
+  <p>Functions · Error Handling · File I/O · JSON — for Harita</p>
+</div>
+
+<div class="container">
+
+  <div class="toc">
+    <h2>Topics</h2>
+    <ul>
+      <li><a href="#functions">1. Functions</a></li>
+      <li><a href="#errors">2. Error Handling</a></li>
+      <li><a href="#files">3. File I/O</a></li>
+      <li><a href="#json">4. JSON</a></li>
+    </ul>
+  </div>
+
+  <!-- ====================== FUNCTIONS ====================== -->
+  <div class="topic" id="functions">
+    <div class="topic-header">
+      <div class="topic-number">1</div>
+      <h2>Functions</h2>
+    </div>
+
+    <div class="callout callout-info">
+      <strong>Why functions exist</strong>
+      Bundle reusable code into named chunks. Write once, call many times. Every DevOps script is built from functions.
+    </div>
+
+    <div class="concept">
+      <h3>The basic shape</h3>
+<pre><span class="keyword">def</span> greet():                    <span class="comment"># the recipe</span>
+    <span class="builtin">print</span>(<span class="string">"Hello!"</span>)            <span class="comment"># body, indented 4 spaces</span>
+
+greet()                          <span class="comment"># the call - WITHOUT this, nothing runs</span></pre>
+      <div class="callout callout-warn">
+        <strong>Critical</strong>
+        Defining a function (def) and calling a function (name()) are TWO separate actions. Just defining doesn't run it.
+      </div>
+    </div>
+
+    <div class="concept">
+      <h3>Java → Python comparison</h3>
+      <div class="compare">
+        <div>
+          <h4 class="java">Java</h4>
+<pre><span class="keyword">public int</span> add(<span class="keyword">int</span> a, <span class="keyword">int</span> b) {
+    <span class="keyword">return</span> a + b;
+}</pre>
+        </div>
+        <div>
+          <h4 class="python">Python</h4>
+<pre><span class="keyword">def</span> add(a, b):
+    <span class="keyword">return</span> a + b</pre>
+        </div>
+      </div>
+      <ul style="font-size: 0.88rem; padding-left: 20px; color: var(--gray-700);">
+        <li>No type declarations</li>
+        <li>No <code class="inline">public</code> / <code class="inline">private</code> / <code class="inline">static</code></li>
+        <li>No braces — just colon + indent</li>
+        <li><code class="inline">def</code> keyword instead of return-type</li>
+      </ul>
+    </div>
+
+    <div class="concept">
+      <h3>Parameters — inputs to functions</h3>
+<pre><span class="keyword">def</span> greet(name):                           <span class="comment"># one parameter</span>
+    <span class="builtin">print</span>(<span class="string">f"Hello, {name}!"</span>)
+
+greet(<span class="string">"Harita"</span>)                            <span class="comment"># pass literal string</span>
+greet(my_name)                              <span class="comment"># pass a variable</span>
+greet(Harita)                               <span class="comment"># NameError - no quotes!</span></pre>
+    </div>
+
+    <div class="concept">
+      <h3>Return values</h3>
+<pre><span class="keyword">def</span> add(a, b):
+    <span class="keyword">return</span> a + b                          <span class="comment"># sends value back to caller</span>
+
+result = add(<span class="number">3</span>, <span class="number">5</span>)                          <span class="comment"># capture returned value</span>
+<span class="builtin">print</span>(result)                              <span class="comment"># 8</span></pre>
+      <div class="callout callout-info">
+        <strong>Same as Java</strong>
+        <code class="inline">return</code> sends value back silently — does NOT print. The Python shell <code class="inline">&gt;&gt;&gt;</code> auto-displays expressions, which makes it LOOK like print. In real .py files, you must capture or print returned values yourself.
+      </div>
+    </div>
+
+    <div class="concept">
+      <h3>Default parameter values</h3>
+<pre><span class="keyword">def</span> greet(name, greeting=<span class="string">"Hello"</span>):       <span class="comment"># greeting has default</span>
+    <span class="builtin">print</span>(<span class="string">f"{greeting}, {name}!"</span>)
+
+greet(<span class="string">"Harita"</span>)                            <span class="comment"># uses default 'Hello'</span>
+greet(<span class="string">"Harita"</span>, <span class="string">"Welcome"</span>)                 <span class="comment"># overrides positionally</span>
+greet(<span class="string">"Harita"</span>, greeting=<span class="string">"Good morning"</span>)  <span class="comment"># keyword arg</span></pre>
+    </div>
+
+    <div class="concept">
+      <h3>Returning multiple values (tuples)</h3>
+<pre><span class="keyword">def</span> find_highest(subscribers):
+    <span class="comment"># ... loop logic ...</span>
+    <span class="keyword">return</span> name, cost                      <span class="comment"># commas make a tuple</span>
+
+<span class="comment"># Tuple unpacking - two vars on left, tuple on right</span>
+top_name, top_cost = find_highest(subscribers)
+<span class="builtin">print</span>(<span class="string">f"Top: {top_name} (${top_cost})"</span>)</pre>
+      <div class="callout callout-tip">
+        <strong>Same syntax as</strong>
+        <code class="inline">for key, value in dict.items():</code> — both are tuple unpacking.
+      </div>
+    </div>
+
+    <div class="concept">
+      <h3>Scope — variables inside vs outside</h3>
+<pre><span class="keyword">def</span> calculate():
+    secret = <span class="number">42</span>                            <span class="comment"># local to this function</span>
+    <span class="keyword">return</span> secret
+
+result = calculate()
+<span class="builtin">print</span>(result)                              <span class="comment"># 42 - works</span>
+<span class="builtin">print</span>(secret)                              <span class="comment"># NameError - doesn't exist out here</span></pre>
+      <div class="callout callout-info">
+        <strong>The rule</strong>
+        Variables created inside a function vanish when it ends. The only way to get info OUT is via <code class="inline">return</code>. This isolation makes functions safe to reuse.
+      </div>
+    </div>
+
+    <div class="concept">
+      <h3>Structure of a well-written .py file</h3>
+<pre><span class="comment"># 1. Data / imports at top</span>
+subscribers = [...]
+
+<span class="comment"># 2. ALL function definitions</span>
+<span class="keyword">def</span> func1(): ...
+<span class="keyword">def</span> func2(): ...
+
+<span class="comment"># 3. Main code at the bottom</span>
+result = func1()
+func2(result)</pre>
+    </div>
+
+    <div class="concept">
+      <h3>Discover-and-accumulate dict pattern</h3>
+      <p>The cleanest way to build summary dicts when you don't know the keys in advance.</p>
+<pre><span class="keyword">def</span> calculate_revenue_by_plan(subscribers):
+    revenue = {}
+    <span class="keyword">for</span> sub <span class="keyword">in</span> subscribers:
+        plan = sub[<span class="string">'plan'</span>]
+        <span class="keyword">if</span> plan <span class="keyword">in</span> revenue:
+            revenue[plan] += sub[<span class="string">'monthly_cost'</span>]
+        <span class="keyword">else</span>:
+            revenue[plan] = sub[<span class="string">'monthly_cost'</span>]
+    <span class="keyword">return</span> revenue</pre>
+      <div class="callout callout-success">
+        <strong>Why this matters</strong>
+        Works for ANY plan name — no hardcoding. If SubHub adds a "Platinum" plan, no code change needed. This pattern is everywhere in DevOps for summarizing streaming data.
+      </div>
+    </div>
+
+    <div class="concept">
+      <h3>Function design principles</h3>
+      <ul style="font-size: 0.88rem; padding-left: 20px; color: var(--gray-700); line-height: 1.8;">
+        <li><strong>ONE function = ONE job</strong> (Single Responsibility)</li>
+        <li>Functions that <strong>compute</strong> should <code class="inline">return</code></li>
+        <li>Functions that <strong>display</strong> should <code class="inline">print</code></li>
+        <li>Don't mix — separate concerns</li>
+        <li>If you wrote a function, USE it. Don't inline the logic again.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ====================== ERRORS ====================== -->
+  <div class="topic" id="errors">
+    <div class="topic-header">
+      <div class="topic-number">2</div>
+      <h2>Error Handling — try / except</h2>
+    </div>
+
+    <div class="callout callout-info">
+      <strong>Why this matters</strong>
+      Cloud APIs fail, networks drop, files don't exist, data has typos. A script that crashes on the first error is useless in production. <code class="inline">try / except</code> lets your script handle failures gracefully.
+    </div>
+
+    <div class="concept">
+      <h3>Java → Python comparison</h3>
+      <table>
+        <thead><tr><th>Java</th><th>Python</th></tr></thead>
+        <tbody>
+          <tr><td><code>try { } catch (Exception e) { }</code></td><td><code>try: ... except Exception as e: ...</code></td></tr>
+          <tr><td><code>finally { }</code></td><td><code>finally:</code></td></tr>
+          <tr><td><code>throw new Exception()</code></td><td><code>raise Exception()</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="concept">
+      <h3>The basic shape</h3>
+<pre><span class="keyword">try</span>:
+    result = <span class="number">10</span> / <span class="number">0</span>                           <span class="comment"># risky code</span>
+<span class="keyword">except</span> ZeroDivisionError:
+    <span class="builtin">print</span>(<span class="string">"Can't divide by zero"</span>)            <span class="comment"># what to do if it fails</span></pre>
+      <p>Python attempts the <code class="inline">try</code> block. If anything inside fails, jump to <code class="inline">except</code>. If nothing fails, skip <code class="inline">except</code> entirely.</p>
+    </div>
+
+    <div class="concept">
+      <h3>Multiple except blocks — different errors, different handling</h3>
+<pre><span class="keyword">def</span> safe_divide(a, b):
+    <span class="keyword">try</span>:
+        <span class="keyword">return</span> a / b
+    <span class="keyword">except</span> ZeroDivisionError:
+        <span class="keyword">return</span> <span class="string">"Can't divide by zero"</span>
+    <span class="keyword">except</span> TypeError:
+        <span class="keyword">return</span> <span class="string">"Both inputs must be numbers"</span></pre>
+      <div class="callout callout-tip">
+        <strong>Order matters</strong>
+        Python checks each <code class="inline">except</code> in order. First match wins. Put more specific exceptions before generic ones.
+      </div>
+    </div>
+
+    <div class="concept">
+      <h3>Capturing the error message with <code class="inline">as e</code></h3>
+<pre>user = {<span class="string">"name"</span>: <span class="string">"Maahi"</span>}
+
+<span class="keyword">try</span>:
+    <span class="builtin">print</span>(user[<span class="string">"plan"</span>])
+<span class="keyword">except</span> KeyError <span class="keyword">as</span> e:
+    <span class="builtin">print</span>(<span class="string">f"Missing field: {e}"</span>)            <span class="comment"># Missing field: 'plan'</span></pre>
+    </div>
+
+    <div class="concept">
+      <h3>Catching ANY error — last resort</h3>
+<pre><span class="keyword">try</span>:
+    risky_thing()
+<span class="keyword">except</span> Exception <span class="keyword">as</span> e:
+    <span class="builtin">print</span>(<span class="string">f"Something went wrong: {e}"</span>)</pre>
+      <div class="callout callout-warn">
+        <strong>Use sparingly</strong>
+        Catching everything hides bugs. Always prefer specific exceptions when you know what could fail. Use <code class="inline">except Exception</code> only as a last-resort safety net.
+      </div>
+    </div>
+
+    <div class="concept">
+      <h3>Finally — always runs</h3>
+<pre><span class="keyword">try</span>:
+    file = <span class="builtin">open</span>(<span class="string">"config.txt"</span>)
+    <span class="comment"># do stuff</span>
+<span class="keyword">except</span> FileNotFoundError:
+    <span class="builtin">print</span>(<span class="string">"File missing"</span>)
+<span class="keyword">finally</span>:
+    <span class="builtin">print</span>(<span class="string">"Cleanup happens here"</span>)</pre>
+      <p><code class="inline">finally</code> runs no matter what — success, failure, or even if the except itself errors. Used for cleanup: closing files, releasing locks, logging completion.</p>
+    </div>
+
+    <div class="concept">
+      <h3>Most common exceptions in DevOps</h3>
+      <table>
+        <thead><tr><th>Exception</th><th>When it happens</th></tr></thead>
+        <tbody>
+          <tr><td><code>KeyError</code></td><td>Dict key missing</td></tr>
+          <tr><td><code>IndexError</code></td><td>List position out of range</td></tr>
+          <tr><td><code>TypeError</code></td><td>Wrong type (string + int)</td></tr>
+          <tr><td><code>ValueError</code></td><td>Right type, bad value (<code>int("abc")</code>)</td></tr>
+          <tr><td><code>FileNotFoundError</code></td><td>File doesn't exist</td></tr>
+          <tr><td><code>ZeroDivisionError</code></td><td>Division by zero</td></tr>
+          <tr><td><code>ConnectionError</code></td><td>Network failed</td></tr>
+          <tr><td><code>KeyboardInterrupt</code></td><td>User pressed Ctrl+C</td></tr>
+        </tbody>
+      </table>
+      <div class="callout callout-info">
+        <strong>All built-in</strong>
+        ~70 exceptions ship with Python. No imports needed. All inherit from <code class="inline">Exception</code> — that's why catching <code class="inline">Exception</code> catches everything.
+      </div>
+    </div>
+
+    <div class="concept">
+      <h3>Practical pattern — robust function</h3>
+<pre><span class="keyword">def</span> get_user_plan(users, user_id):
+    <span class="keyword">try</span>:
+        user = users[user_id]
+        <span class="keyword">return</span> user[<span class="string">"plan"</span>]
+    <span class="keyword">except</span> IndexError:
+        <span class="keyword">return</span> <span class="string">"User not found"</span>
+    <span class="keyword">except</span> KeyError:
+        <span class="keyword">return</span> <span class="string">"User has no plan"</span></pre>
+    </div>
+
+    <div class="callout callout-warn">
+      <strong>Important</strong>
+      When an exception fires inside a <code class="inline">try</code>, the rest of the try block is SKIPPED. Python jumps straight to except. Plan your code accordingly.
+    </div>
+  </div>
+
+  <!-- ====================== FILE I/O ====================== -->
+  <div class="topic" id="files">
+    <div class="topic-header">
+      <div class="topic-number">3</div>
+      <h2>File I/O</h2>
+    </div>
+
+    <div class="callout callout-info">
+      <strong>Why this matters</strong>
+      Real DevOps scripts read config files, parse logs, save reports. Without file I/O, scripts only chat with you. With it, they become real tools.
+    </div>
+
+    <div class="concept">
+      <h3>The basic shape — reading a file</h3>
+<pre><span class="keyword">with</span> <span class="builtin">open</span>(<span class="string">"hello.txt"</span>) <span class="keyword">as</span> f:
+    content = f.read()
+<span class="builtin">print</span>(content)</pre>
+      <ul style="font-size: 0.88rem; padding-left: 20px; color: var(--gray-700); line-height: 1.8;">
+        <li><code class="inline">open()</code> — opens the file</li>
+        <li><code class="inline">with ... as f:</code> — auto-closes the file when block ends</li>
+        <li><code class="inline">f.read()</code> — reads the whole file as one string</li>
+      </ul>
+    </div>
+
+    <div class="concept">
+      <h3>Why use <code class="inline">with</code> — context managers</h3>
+      <div class="compare">
+        <div>
+          <h4 class="java">Old way (Java-like)</h4>
+<pre>f = <span class="builtin">open</span>(<span class="string">"hello.txt"</span>)
+content = f.read()
+f.close()      <span class="comment"># MUST remember</span></pre>
+        </div>
+        <div>
+          <h4 class="python">Pythonic way</h4>
+<pre><span class="keyword">with</span> <span class="builtin">open</span>(<span class="string">"hello.txt"</span>) <span class="keyword">as</span> f:
+    content = f.read()
+<span class="comment"># auto-closed here, even on error</span></pre>
+        </div>
+      </div>
+      <div class="callout callout-success">
+        <strong>Always use with</strong>
+        Forgetting to close files in long-running programs leaks file handles. <code class="inline">with</code> guarantees cleanup even when errors happen.
+      </div>
+    </div>
+
+    <div class="concept">
+      <h3>Reading line by line — the log file workhorse</h3>
+<pre><span class="keyword">with</span> <span class="builtin">open</span>(<span class="string">"hello.txt"</span>) <span class="keyword">as</span> f:
+    <span class="keyword">for</span> line <span class="keyword">in</span> f:
+        <span class="builtin">print</span>(<span class="string">f"Got line: {line.strip()}"</span>)</pre>
+      <ul style="font-size: 0.88rem; padding-left: 20px; color: var(--gray-700); line-height: 1.8;">
+        <li><code class="inline">for line in f:</code> — Python iterates the file line-by-line</li>
+        <li><code class="inline">.strip()</code> — removes whitespace and newlines from start/end</li>
+      </ul>
+      <p style="margin-top: 10px; font-size: 0.88rem;">Real-world log filter in 4 lines:</p>
+<pre><span class="keyword">with</span> <span class="builtin">open</span>(<span class="string">"server.log"</span>) <span class="keyword">as</span> f:
+    <span class="keyword">for</span> line <span class="keyword">in</span> f:
+        <span class="keyword">if</span> <span class="string">"ERROR"</span> <span class="keyword">in</span> line:
+            <span class="builtin">print</span>(line.strip())</pre>
+    </div>
+
+    <div class="concept">
+      <h3>Writing to a file</h3>
+<pre><span class="keyword">with</span> <span class="builtin">open</span>(<span class="string">"output.txt"</span>, <span class="string">"w"</span>) <span class="keyword">as</span> f:
+    f.write(<span class="string">"First line\n"</span>)
+    f.write(<span class="string">"Second line\n"</span>)</pre>
+      <ul style="font-size: 0.88rem; padding-left: 20px; color: var(--gray-700); line-height: 1.8;">
+        <li><code class="inline">"w"</code> — write mode (creates or overwrites)</li>
+        <li><code class="inline">\n</code> — newline (you add it manually; <code class="inline">.write()</code> doesn't)</li>
+      </ul>
+    </div>
+
+    <div class="concept">
+      <h3>File modes</h3>
+      <table>
+        <thead><tr><th>Mode</th><th>Does</th><th>Danger?</th></tr></thead>
+        <tbody>
+          <tr><td><code>"r"</code></td><td>Read (default)</td><td>None</td></tr>
+          <tr><td><code>"w"</code></td><td>Write — overwrites silently</td><td><strong style="color: var(--red);">High</strong> — destroys existing content</td></tr>
+          <tr><td><code>"a"</code></td><td>Append — adds to end</td><td>Low</td></tr>
+        </tbody>
+      </table>
+      <div class="callout callout-danger">
+        <strong>Warning</strong>
+        <code class="inline">"w"</code> mode destroys existing file content with no warning. Many production data losses have started with someone using <code class="inline">"w"</code> when they meant <code class="inline">"a"</code>.
+      </div>
+    </div>
+  </div>
+
+  <!-- ====================== JSON ====================== -->
+  <div class="topic" id="json">
+    <div class="topic-header">
+      <div class="topic-number">4</div>
+      <h2>JSON</h2>
+    </div>
+
+    <div class="callout callout-info">
+      <strong>Why this matters</strong>
+      Every AWS API call returns JSON. Every config file is JSON or YAML. Every REST API speaks JSON. If you can't read/write it, you can't do DevOps.
+    </div>
+
+    <div class="concept">
+      <h3>JSON vs Python — almost identical</h3>
+      <div class="compare">
+        <div>
+          <h4 class="orange">JSON</h4>
+<pre>{
+  <span class="string">"name"</span>: <span class="string">"Maahi"</span>,
+  <span class="string">"plan"</span>: <span class="string">"Premium"</span>,
+  <span class="string">"cost"</span>: <span class="number">29</span>,
+  <span class="string">"active"</span>: <span class="keyword">true</span>
+}</pre>
+        </div>
+        <div>
+          <h4 class="python">Python dict</h4>
+<pre>{
+  <span class="string">"name"</span>: <span class="string">"Maahi"</span>,
+  <span class="string">"plan"</span>: <span class="string">"Premium"</span>,
+  <span class="string">"cost"</span>: <span class="number">29</span>,
+  <span class="string">"active"</span>: <span class="keyword">True</span>
+}</pre>
+        </div>
+      </div>
+      <p style="font-size: 0.88rem;">Tiny differences:</p>
+      <ul style="font-size: 0.88rem; padding-left: 20px; color: var(--gray-700);">
+        <li>JSON: <code class="inline">true</code> / <code class="inline">false</code> / <code class="inline">null</code> (lowercase)</li>
+        <li>Python: <code class="inline">True</code> / <code class="inline">False</code> / <code class="inline">None</code> (capitalized)</li>
+        <li>The <code class="inline">json</code> library converts automatically — never type JSON by hand in Python</li>
+      </ul>
+    </div>
+
+    <div class="concept">
+      <h3>Reading JSON from a file</h3>
+<pre><span class="keyword">import</span> json
+
+<span class="keyword">with</span> <span class="builtin">open</span>(<span class="string">"subscribers.json"</span>) <span class="keyword">as</span> f:
+    subscribers = json.load(f)              <span class="comment"># JSON text → Python objects</span>
+
+<span class="builtin">print</span>(subscribers)
+<span class="builtin">print</span>(<span class="builtin">type</span>(subscribers))                   <span class="comment"># &lt;class 'list'&gt;</span></pre>
+      <div class="callout callout-success">
+        <strong>The magic</strong>
+        JSON arrays → Python lists. JSON objects → Python dicts. After <code class="inline">json.load()</code>, the data behaves like ANY list/dict you've used. All your loops, dict access, etc. just work.
+      </div>
+    </div>
+
+    <div class="concept">
+      <h3>Writing JSON to a file</h3>
+<pre><span class="keyword">import</span> json
+
+new_data = [
+    {<span class="string">"name"</span>: <span class="string">"Krish"</span>, <span class="string">"plan"</span>: <span class="string">"Premium"</span>, <span class="string">"cost"</span>: <span class="number">29</span>}
+]
+
+<span class="keyword">with</span> <span class="builtin">open</span>(<span class="string">"new_subscribers.json"</span>, <span class="string">"w"</span>) <span class="keyword">as</span> f:
+    json.dump(new_data, f, indent=<span class="number">2</span>)        <span class="comment"># Python data → JSON file</span></pre>
+      <ul style="font-size: 0.88rem; padding-left: 20px; color: var(--gray-700); line-height: 1.8;">
+        <li><code class="inline">json.dump(data, f)</code> — opposite of <code class="inline">json.load(f)</code></li>
+        <li><code class="inline">"w"</code> mode — same overwrite danger as before</li>
+        <li><code class="inline">indent=2</code> — pretty-prints with 2-space indentation. Always use it for human-readable files.</li>
+      </ul>
+    </div>
+
+    <div class="concept">
+      <h3>Why pass <code class="inline">f</code> to <code class="inline">json.dump</code>?</h3>
+      <p><code class="inline">json.dump</code> doesn't know anything about files. It only knows: "give me Python data and a place to write it." That place is the file object <code class="inline">f</code>, created by <code class="inline">open()</code>.</p>
+      <p>Think of <code class="inline">f</code> as the connection (pipe) between Python and disk.</p>
+    </div>
+
+    <div class="concept">
+      <h3>The 4 JSON functions — memorize the difference</h3>
+      <table>
+        <thead><tr><th>Function</th><th>Direction</th><th>Works with</th></tr></thead>
+        <tbody>
+          <tr><td><code>json.load(f)</code></td><td>JSON file → Python data</td><td>Files</td></tr>
+          <tr><td><code>json.dump(data, f)</code></td><td>Python data → JSON file</td><td>Files</td></tr>
+          <tr><td><code>json.loads(text)</code></td><td>JSON string → Python data</td><td>Strings</td></tr>
+          <tr><td><code>json.dumps(data)</code></td><td>Python data → JSON string</td><td>Strings</td></tr>
+        </tbody>
+      </table>
+      <div class="callout callout-tip">
+        <strong>Memory rule</strong>
+        <code class="inline">load</code> / <code class="inline">dump</code> = files. The <strong>"s"</strong> in <code class="inline">loads</code> / <code class="inline">dumps</code> stands for <strong>string</strong>.
+      </div>
+    </div>
+
+    <div class="concept">
+      <h3>Putting it together — a full pipeline</h3>
+<pre><span class="keyword">import</span> json
+
+<span class="comment"># 1. Read JSON</span>
+<span class="keyword">with</span> <span class="builtin">open</span>(<span class="string">"subscribers.json"</span>) <span class="keyword">as</span> f:
+    subscribers = json.load(f)
+
+<span class="comment"># 2. Process Python data (use anything from Day 2)</span>
+premium = [s <span class="keyword">for</span> s <span class="keyword">in</span> subscribers <span class="keyword">if</span> s[<span class="string">'plan'</span>] == <span class="string">'Premium'</span>]
+
+<span class="comment"># 3. Write Python data → JSON</span>
+<span class="keyword">with</span> <span class="builtin">open</span>(<span class="string">"premium_users.json"</span>, <span class="string">"w"</span>) <span class="keyword">as</span> f:
+    json.dump(premium, f, indent=<span class="number">2</span>)</pre>
+      <p style="font-size: 0.88rem;">That's a complete data pipeline: file → process → file. The shape of every DevOps script.</p>
+    </div>
+  </div>
+
+  <!-- Final summary -->
+  <div class="topic" style="background: var(--primary); color: white;">
+    <div class="topic-header" style="border-bottom-color: rgba(255,255,255,0.2);">
+      <div class="topic-number" style="background: white; color: var(--primary);">★</div>
+      <h2 style="color: white;">Day 3 Recap</h2>
+    </div>
+    <p style="color: rgba(255,255,255,0.9); font-size: 0.95rem; line-height: 1.7;">By end of Day 3 you can: <strong>define functions</strong> with parameters, defaults, and return values · <strong>handle errors</strong> with try/except so scripts don't crash · <strong>read and write files</strong> with proper context managers · <strong>parse and produce JSON</strong> for API integration. That's enough to write a real DevOps utility script — read config, process data, save report, handle bad inputs.</p>
+  </div>
+
+  <button class="print-btn" onclick="window.print()">Print / Save as PDF</button>
+</div>
+</body>
+</html>
